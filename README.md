@@ -89,13 +89,23 @@ STRAIKER_API_KEY_FILE=~/.straiker-mcp/key straiker-mcp check    # tenant, user, 
 straiker-mcp --help                                            # every command and setting
 ```
 
-## What to ask first
+## How to use it
 
-- "Show me the State of AI report."
-- "What needs attention today?"
-- "Which MCP servers reach sensitive data?"
-- "Which public agents failed red teaming?"
-- "Show me the shadow AI report for the last 7 days."
+Ask in plain words. The assistant picks the tools, and shows you any change before it is made.
+
+| To | Ask |
+|---|---|
+| See your AI estate | "Show me the State of AI report." |
+| See what needs attention | "What needs attention today?" |
+| Find shadow AI | "Show me the shadow AI report for the last 7 days." |
+| Check your supply chain | "Which MCP servers reach sensitive data?" |
+| Check your attack surface | "Which public agents failed red teaming?" |
+| Onboard a cloud account | "Onboard my AWS account to Straiker." |
+| Onboard a gateway | "Connect our LiteLLM gateway to Straiker." |
+| Onboard a coding agent | "Connect Claude Code to Straiker." |
+| Check an integration | "Which integrations never sent traffic?" |
+
+Onboarding needs `STRAIKER_MCP_ACCESS=admin` and a Straiker key with `integration:write`.
 
 ## Access levels
 
