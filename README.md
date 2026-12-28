@@ -65,6 +65,8 @@ Add the server to `~/.cursor/mcp.json` (every project) or `.cursor/mcp.json` (on
 
 The key file keeps your key out of `mcp.json`. The theme line draws the report page dark, to match Cursor's default theme; use `light` with a light Cursor theme. To make changes from Cursor, run the server this way, on your own computer.
 
+These commands and the `${userHome}` path are for macOS and Linux. On Windows, save the key in a file only you can read and give that file's full path as `STRAIKER_API_KEY_FILE`.
+
 ### Claude Code
 
 ```bash
