@@ -79,6 +79,52 @@ claude mcp add straiker \
   -- straiker-mcp
 ```
 
+### Codex
+
+Checked with Codex CLI 0.157.1. Reports are shown as text. Install the package and write the key file as for Cursor, then:
+
+```bash
+codex mcp add straiker --env STRAIKER_API_KEY_FILE="$HOME/.straiker-mcp/key" --env STRAIKER_MCP_ACCESS=act -- straiker-mcp
+```
+
+### OpenCode
+
+Checked with OpenCode 1.17.11. Reports are shown as text. Install the package and write the key file as for Cursor. Add the server to `opencode.json` in a project, or to `~/.config/opencode/opencode.json`, with the key file's full path:
+
+```json
+{
+  "mcp": {
+    "straiker": {
+      "type": "local",
+      "command": ["straiker-mcp"],
+      "enabled": true,
+      "environment": { "STRAIKER_API_KEY_FILE": "/Users/you/.straiker-mcp/key" }
+    }
+  }
+}
+```
+
+`opencode mcp list` says whether it connected. OpenCode cannot show an approval request, so the server reads and drafts there and refuses a change.
+
+### VS Code (GitHub Copilot)
+
+Written from VS Code 1.151's documentation; not run by us yet. Install the package and write the key file as for Cursor. Add the server to `~/.copilot/mcp-config.json` (every workspace) or `.mcp.json` at the workspace root:
+
+```json
+{
+  "mcpServers": {
+    "straiker": {
+      "type": "stdio",
+      "command": "straiker-mcp",
+      "env": { "STRAIKER_API_KEY_FILE": "${HOME}/.straiker-mcp/key", "STRAIKER_MCP_ACCESS": "act" },
+      "tools": ["*"]
+    }
+  }
+}
+```
+
+Or run **MCP: Add Server**, choose **Command (stdio)** and enter `straiker-mcp`.
+
 ### Any other MCP client
 
 Install the command with the same `npm install -g` line, then add it to the client's MCP configuration as the command `straiker-mcp`, with `STRAIKER_API_KEY_FILE` (or `STRAIKER_API_KEY`) and `STRAIKER_MCP_ACCESS` in its environment.
