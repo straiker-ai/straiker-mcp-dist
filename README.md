@@ -29,7 +29,7 @@ sha256sum -c --ignore-missing SHA256SUMS        # Linux
 
 ## Before you start
 
-- A Straiker key: in the Straiker Console, **Settings > API Keys**. What the key may do limits what the server can do.
+- A Straiker key: in the Straiker Console, **Settings > API Keys** ([how to create one](https://docs.straiker.ai/administration/api-keys)). What the key may do limits what the server can do.
 - Node.js 20.18.1 or later, for everything except the Claude Desktop extension.
 
 ## Install
@@ -103,9 +103,10 @@ Ask in plain words. The assistant picks the tools, and shows you any change befo
 | Onboard a cloud account | "Onboard my AWS account to Straiker." |
 | Onboard a gateway | "Connect our LiteLLM gateway to Straiker." |
 | Onboard a coding agent | "Connect Claude Code to Straiker." |
+| Install the endpoint scanner | "How do I install the endpoint scanner?" |
 | Check an integration | "Which integrations never sent traffic?" |
 
-Onboarding needs `STRAIKER_MCP_ACCESS=admin` and a Straiker key with `integration:write`.
+Onboarding needs `STRAIKER_MCP_ACCESS=admin` and a Straiker key with `integration:write`. For the endpoint scanner and the browser extension, the assistant gives the Console download page and the guide.
 
 ## Access levels
 
