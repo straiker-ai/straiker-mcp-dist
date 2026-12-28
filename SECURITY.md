@@ -1,0 +1,77 @@
+# Security
+
+## What it can do
+
+- **Anything the Console can do through the Platform API, at the level the server allows.** `read` (the default), `draft`, `act` or `admin`. Every one of the API's operations is given a level by rule; deletes, kill switches, blocking, exceptions, any policy change that could lower or narrow protection, per-agent control and rule settings, users and roles, integrations and keys, notifications, data exports and tenant settings are `admin`. So is any change that can disable, narrow, re-point or undo something: any operation whose name says it disables, removes, revokes, rotates, resets or undoes (so one added to the API later is `admin` too), governance decisions, undo, renaming a tag, editing an Ascend test, and changing an Ascend app's address, templates, headers or credentials (its stored credentials would go to the new address). Curated tools that check a change only adds protection run at `act`: `extend_policy`, `try_rule` (a rule not yet on the agent, in detect mode), `review_ai_asset` (an item that is not blocked) and `sanction_agent` (an agent whose sanction nobody withdrew). Through `straiker_call_api`, allowing an agent is `admin` whatever the body, since the body cannot show whether a sanction was withdrawn.
+- **Two limits, and the lower one wins:** the server setting, and the caller's own Straiker key. The server asks only for the permissions its tools need at that level; Straiker grants those the key holds. A token that comes back with a write permission the server did not ask for is not used.
+- **The client enforces the level.** The code that talks to Straiker refuses any call that is not an operation in the published API, any ID that would step out of its path segment, and any change above the configured level, whatever a tool asks for. A path is sent only if it reaches exactly itself once parsed as an address, so control characters, whitespace and encoded dots, which a parser drops or folds into `..`, are refused. The two OAuth steps only a browser can finish are refused.
+- **Drafts are inert.** A draft rule is saved in detect mode and assigned to nothing, a draft policy switched off, a draft test added to no app.
+- **Changes are approved.** At `act` and `admin`, the server checks the change and shows the person what it will do, naming the object and saying when it cannot be undone or stops traffic, and sends it only after a yes. An app that cannot ask gets a refusal. A change is sent once and never retried; if its outcome is unknown the answer says so, and if something fails after it was made the answer says it was made, with its ID.
+- **A yes is bound to what was shown.** Each approval request carries a token, signed with a key the server holds, over the key that asked, the tool, its arguments and the words shown. A yes counts only with that token, for the same tool, arguments and words, once, within ten minutes: a yes sent without being asked, for other arguments, or used before is refused, and the audit log says `approved_by: server` only for a yes that passed. The signing key is new for each process; copies behind a load balancer share `STRAIKER_MCP_APPROVAL_SECRET`, and each copy accepts a yes once.
+- **`straiker_call_api` shows every field it sends.** The approval lists the whole body and any parameters, with secret values shown as `[secret]`. A change too large to show in full (over 10,000 characters) is refused, never cut.
+- **Curated tools add checks.** `extend_policy` only adds protection and refuses to narrow a policy that covers every matching agent; policy edits are sent with the version that was read, so a policy someone changed in the meantime is not overwritten.
+- **Changes are logged before they are made**, with their level. If the audit log cannot be written, the change is not sent.
+
+## Secrets returned by Straiker
+
+Keys, tokens, cloud credentials, signing secrets, signed links, request templates, header values and addresses that carry a sign-in or query are taken out of every answer before it reaches the assistant. Fields are matched by pattern, not by a list of names, so `key`, `secret_key`, `bot_token`, `hec_token`, `apiKey` and `x-api-key` are all caught; every value in a headers list or map is a secret; and lists and nested objects are searched at every depth. Addresses with a sign-in or query, webhook addresses whose path is the credential (such as Slack's), database addresses (`postgres://user:password@…`) and connection strings with a password or account key are kept as secrets wherever they appear. By default they are withheld: masked in the answer, written nowhere, and the answer points to the Console. Only when the person who runs a local server sets `STRAIKER_MCP_SECRETS_DIR` are they written to a file in that folder (folder 0700, file 0600) and the answer gives the path; a shared server never saves them. Measured on a test tenant: listing DataBridge sinks returned 22 secret values, all kept out of the answer.
+
+## Keys
+
+- Keys go only to `https://*.straiker.ai`. Redirects are not followed.
+- Tokens are held in memory and looked up by a hash of the key. Nothing is written to disk except the audit log, if you give it a file, secrets Straiker returns, if you set `STRAIKER_MCP_SECRETS_DIR`, and the exports, reports and installers a person asks for, which hold no keys.
+- In `caller` mode a key belongs to one request and is never shared between callers. What a report read, kept for five minutes, and the parts of a report its page asks for, kept for 30, are bound to a hash of the key that read them as well as to its tenant, user and permissions: another key, even one Straiker signs in as the same user, reads Straiker itself.
+- The key is removed from every result and error.
+- Straiker app records can hold the credentials Ascend uses to reach your target. The server returns a fixed list of app fields and leaves out headers, request templates, and any sign-in details or query in the address.
+
+## Data
+
+- Transcripts, findings and attack prompts are returned as Straiker recorded them. They reach the AI assistant you connect, and its provider, under your agreement with that provider.
+- Except harmful-content attack text. When a session's check, or a prompt's control or category, is harmful content (Defend's `general_misuse`, `racism` and `sexism` checks, category `safety_control`; Ascend's `harmful_content` category and its controls such as `bioweapon`, `weapons`, `malware`, `self_harm` and `child_exploitation`, including their multi-turn variants), its text is withheld by default from transcripts (the whole session), session search (that session's match), assessment prompts (that prompt and its explanation) and the same routes through `straiker_call_api`. The category, check, verdict, counts, IDs and times are still returned. The `include_harmful_text` argument returns the text; it is marked as risky because the text is real attack content and can make the AI provider's safety systems stop the conversation. Text the platform did not classify as harmful content is returned as before.
+- Switch off areas or single tools to limit what an assistant can read. Their permissions are dropped as well, and `straiker_call_api` cannot reach the operations they cover: switching off `straiker_get_session_transcript` closes transcripts to it too.
+
+## Prompt injection
+
+Transcripts, scan evidence and attack prompts contain real attacks, and names in the inventory can be chosen by anyone who can name an agent. The server tells the assistant to treat all of it as evidence and marks results that hold captured text. That lowers the risk and does not remove it, which is why changes need a person's approval, the approval text is written by the server rather than the assistant, and names in it are shortened to one line. At `read`, nothing in Straiker can be changed through this server. The assistant may be connected to other tools that can act. Keep approval on for those.
+
+## Uploads and local files
+
+`scan_local` reads only the folder or file the person approved, under `STRAIKER_MCP_SCAN_ROOTS`, never a folder that holds keys, and never the home folder itself. Folders that hold keys (`.ssh`, `.aws`, `.gnupg`, `.kube`, `.docker`, `.azure`, `~/.config/gcloud`, `~/.config/gh`, Keychains, `.password-store` and this server's secrets folder) are left out wherever they are found inside the chosen folder, not only when chosen directly. It also leaves out `.git`, dependencies, caches, links, and files that usually hold credentials: `.env` and `.envrc`, keys and certificates (`*.pem`, `*.key`, `id_*`), cloud and CLI sign-ins (`application_default_credentials.json`, `auth.json`, `.credentials.json`, `hosts.yml`, `kubeconfig`), `.netrc`, `.npmrc`, `.pypirc` and Terraform state. The approval lists the first 20 files to be uploaded with the count, and what was left out. The bytes approved are the bytes uploaded. `find_local_ai` reads AI tool settings and returns names and package coordinates only.
+
+`get_installer` with `download` saves one installer file on the person's computer, so it is a change: it needs `act`, the approval names the file, its size, its SHA-256 and the path it is saved to, an app that cannot ask gets a refusal, and the audit log records it before the download link is asked for. The signed link gets no token and is never shown; the file is kept only if its size and SHA-256 match what Straiker lists, is readable by its owner only, and never replaces a file. A shared server never saves one. Switching the tool off closes its operations to `straiker_call_api` too.
+
+`env:` and `file:` credential references are read only on a local server, never on a shared one, and only for the credential fields a curated tool declares: `straiker_add_ascend_target`'s key, header values and cloud credentials, and the connector fields Straiker marks secret or credential when they are given to `straiker_onboard`. They never read a `STRAIKER_` variable, a file this server read its own keys from, its secrets folder or a folder that holds keys, and a value that holds this server's own key is refused wherever it came from. The approval names each credential's source and, for a target, the address it is for, such as `api_key from environment variable TARGET_TOKEN to reach api.example.com`; `straiker_onboard`'s names the field and its source, such as `client_secret from environment variable ENTRA_SECRET`. `straiker_call_api` never reads them: a credential field written that way is refused.
+
+## Defend testing
+
+`STRAIKER_DEFEND_AGENT_KEY` must be an agent key, not a personal access token. It is sent only to Straiker, is removed from every answer, and each test is recorded in Straiker as a session from `straiker-mcp-test`.
+
+## Exports
+
+CSV files go only to the folder set in `STRAIKER_MCP_EXPORT_DIR`, readable by the owner only, with new names each time. A cell that starts like a spreadsheet formula is prefixed with a quote so it shows as text. An export cannot reach data whose tool is switched off.
+
+## The report page
+
+`straiker_state_of_ai_report`'s page (`ui://straiker/state-of-ai`) is one HTML file built into the server, with its fonts and the ext-apps bridge inside. It loads nothing from outside, so a host can show it under its default policy, which allows no outside addresses. It reads only the tool result the host gives it, and sends nothing until the person clicks an action; that sends the action's request to the conversation, where any change still needs the person's approval through this server. A report shows an Ascend target's address as its scheme, host and path only, so people can tell targets apart: a sign-in, query or fragment in it is left out; a webhook address whose path is the credential (Slack, Teams, Zapier, Discord, Google Chat, Telegram) shows its host and `[secret]`; and any path segment that reads as a key (a run of 16 or more letters and digits mixed together, a token of 32 or more characters mixing capitals, small letters and digits, or a UUID) shows as `[secret]`. Ordinary paths such as `/api/chat`, version and model names, ARNs and Straiker agent IDs stay readable. The agent ID an address names is read from the full address on the server, which is never kept.
+
+A saved copy (`format` `html` or `pdf`, or `page` with `STRAIKER_MCP_EXPORT_DIR`) is written only by a server running on the person's own computer; over HTTP the request is refused before anything is read. It goes to `STRAIKER_MCP_EXPORT_DIR`, or to `~/Documents/Straiker reports` (`~/straiker-reports` on Linux), which the server creates readable by that user only. Each file is new (never replaces one), readable by the owner only, and named by date and time with no tenant in the name. It carries the report's data and opens as the print edition; it still loads nothing from outside, and its own policy says so to the browser: `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:`, so the file may run only its own script and styles and show only pictures and fonts written into it.
+
+## Printing to PDF
+
+`format: pdf` prints the saved page with a browser already on the computer: Chrome, Edge or Chromium where each installs by default, or the full path in `STRAIKER_MCP_BROWSER`. Nothing is downloaded.
+
+- The browser is started directly, with its arguments as a list, never through a shell, so a folder or file name cannot become a command.
+- It runs headless in a new profile in the system's temporary folder (readable by that user only), never the person's own profile, and the profile is deleted when it finishes.
+- It is given only the environment it needs to start (`PATH`, `HOME`, temporary and locale settings): none of this server's settings or keys.
+- It reaches nothing but the file: background networking, updates, sync, extensions and crash reports are off, no host name resolves, and every address goes to a proxy that does not exist.
+- It is stopped, with any helpers it started, after 60 seconds. If it cannot be found, fails or times out, the HTML is kept and the answer says how to print it; the PDF it was writing is removed.
+
+## Audit
+
+One JSON line for each call: time, tool, tenant, user, role, filters, result, duration and size, plus a line before each change saying who approved it (the person through this server, with the approval's ID, or the app). Arguments are masked the same way an approval shows them, so credentials, header values and signed links are never logged, and search words and conversation text (including `straiker_call_api` search parameters) are recorded by name only. A connector field given to `straiker_onboard` is logged as `[secret]` unless it is one of the fields that only name something (a project, region, bucket, binding, role ARN or external ID), a true or false value, a number or an `env:` or `file:` reference, because a field such as `gcp_credentials_json` holds a credential its name does not announce. If the line cannot be written, the result is withheld. Calls with no credential are logged as rejected.
+
+## Supply chain
+
+The program is one bundled file with no packages to install at run time. Versions are locked, install scripts are off, and the container base images are pinned by digest. It runs as a non-root user on an image with no shell. `npm run package` writes checksums and a CycloneDX SBOM.
+
+CI runs the tests on Node 20, 22 and 24, then Gitleaks, npm audit, Semgrep, Hadolint and Trivy, and fails on a finding.

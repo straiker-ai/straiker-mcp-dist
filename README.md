@@ -1,0 +1,115 @@
+# Straiker MCP server
+
+Connect Claude, Cursor and any other MCP client to your [Straiker](https://straiker.ai) tenant. Ask about your AI estate in plain words, get reports with a fix on every row, and take the Straiker Console's actions from the chat. Every change is shown to you and sent only after your yes.
+
+You run the server yourself, on each person's computer or as one server for a team. It talks only to the Straiker API, with each person's own Straiker key, and it starts read-only.
+
+**The source lives in a private repository.** This repository publishes the release files.
+
+## Download
+
+Get the files from the [latest release](https://github.com/straiker-ai/straiker-mcp-dist/releases/latest).
+
+| File | For |
+|---|---|
+| `straiker-<version>.mcpb` | Claude Desktop, as a desktop extension |
+| `straiker-ai-mcp-<version>.tgz` | Cursor, Claude Code and any other MCP client; a team server |
+| `straiker-claude-plugin-<version>.zip` | Claude Code, as a plugin |
+| `SHA256SUMS` | Checksums of the files above |
+| `sbom-<version>.cdx.json` | Software bill of materials (CycloneDX) |
+
+Check a download before you install it:
+
+```bash
+shasum -a 256 -c --ignore-missing SHA256SUMS    # macOS
+sha256sum -c --ignore-missing SHA256SUMS        # Linux
+```
+
+## Before you start
+
+- A Straiker key: in the Straiker Console, **Settings > API Keys**. What the key may do limits what the server can do.
+- Node.js 20.18.1 or later, for everything except the Claude Desktop extension.
+
+## Install
+
+### Claude Desktop
+
+Download `straiker-0.7.4.mcpb` and double-click it. Paste your Straiker key, then pick the access level (`read` unless you change it) and the theme.
+
+### Cursor
+
+```bash
+npm install -g https://github.com/straiker-ai/straiker-mcp-dist/releases/download/v0.7.4/straiker-ai-mcp-0.7.4.tgz
+mkdir -p ~/.straiker-mcp && chmod 700 ~/.straiker-mcp
+printf '%s' "$STRAIKER_API_KEY" > ~/.straiker-mcp/key && chmod 600 ~/.straiker-mcp/key
+```
+
+Add the server to `~/.cursor/mcp.json` (every project) or `.cursor/mcp.json` (one project). Cursor starts it within seconds.
+
+```json
+{
+  "mcpServers": {
+    "straiker": {
+      "command": "straiker-mcp",
+      "env": {
+        "STRAIKER_API_KEY_FILE": "${userHome}/.straiker-mcp/key",
+        "STRAIKER_MCP_ACCESS": "act",
+        "STRAIKER_MCP_THEME": "dark"
+      }
+    }
+  }
+}
+```
+
+The key file keeps your key out of `mcp.json`. To make changes from Cursor, run the server this way, on your own computer.
+
+### Claude Code
+
+```bash
+npm install -g https://github.com/straiker-ai/straiker-mcp-dist/releases/download/v0.7.4/straiker-ai-mcp-0.7.4.tgz
+export STRAIKER_API_KEY=...   # from your secret manager
+claude mcp add straiker \
+  --env STRAIKER_API_KEY="$STRAIKER_API_KEY" \
+  --env STRAIKER_MCP_ACCESS=act \
+  -- straiker-mcp
+```
+
+### Any other MCP client
+
+Install the command with the same `npm install -g` line, then add it to the client's MCP configuration as the command `straiker-mcp`, with `STRAIKER_API_KEY_FILE` (or `STRAIKER_API_KEY`) and `STRAIKER_MCP_ACCESS` in its environment.
+
+## Check it
+
+```bash
+STRAIKER_API_KEY_FILE=~/.straiker-mcp/key straiker-mcp check    # tenant, user, access, tools
+straiker-mcp --help                                            # every command and setting
+```
+
+## What to ask first
+
+- "Show me the State of AI report."
+- "What needs attention today?"
+- "Which MCP servers reach sensitive data?"
+- "Which public agents failed red teaming?"
+- "Show me the shadow AI report for the last 7 days."
+
+## Access levels
+
+What a person can do is the lower of two limits: the server's `STRAIKER_MCP_ACCESS` setting and the permissions on their own Straiker key.
+
+| Level | Adds |
+|---|---|
+| `read` (default) | Reports, inventory, findings, sessions, exports |
+| `draft` | Defend rules, policies and Ascend tests, saved so they do nothing until someone switches them on |
+| `act` | Changes that add or record: triage, tags, owners, review status, scans, red-team runs, adding to a policy |
+| `admin` | Everything else the Console can do: deny lists, kill switch, blocking, connecting integrations, undo |
+
+Every `act` and `admin` change is shown to you first and sent only after you approve it.
+
+## Security
+
+[SECURITY.md](SECURITY.md) says what the server can do, how keys and secrets are handled, and what it never does. `THIRD_PARTY_LICENSES.txt` inside each package lists the open-source software it includes.
+
+## Help
+
+Contact your Straiker team.
