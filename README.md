@@ -1,8 +1,8 @@
 # Straiker MCP server
 
-Connect Claude, Cursor and any other MCP client to your [Straiker](https://straiker.ai) tenant. Ask about your AI estate in plain words, get reports with a fix on every row, and take the Straiker Console's actions from the chat. Every change is shown to you and sent only after your yes.
+Connect Claude, Cursor and any other MCP client to your [Straiker](https://straiker.ai) tenant: reports on your AI estate with a fix on every row, and the Straiker Console's actions from the chat. Every change is shown to you and sent only after you approve it.
 
-You run the server yourself, on each person's computer or as one server for a team. It talks only to the Straiker API, with each person's own Straiker key, and it starts read-only.
+You run the server yourself. It talks only to the Straiker API, with your own Straiker key, and it starts read-only.
 
 **The source lives in a private repository.** This repository publishes the release files.
 
@@ -63,9 +63,9 @@ Add the server to `~/.cursor/mcp.json` (every project) or `.cursor/mcp.json` (on
 }
 ```
 
-The key file keeps your key out of `mcp.json`. The theme line draws the report page dark, to match Cursor's default theme; use `light` with a light Cursor theme. To make changes from Cursor, run the server this way, on your own computer.
-
-These commands and the `${userHome}` path are for macOS and Linux. On Windows, save the key in a file only you can read and give that file's full path as `STRAIKER_API_KEY_FILE`.
+- **Theme.** `dark` matches Cursor's default theme. Use `light` with a light theme.
+- **Windows.** The commands and the `${userHome}` path are for macOS and Linux. On Windows, give the key file's full path as `STRAIKER_API_KEY_FILE`.
+- **Changes.** To make changes from Cursor, run the server this way, on your own computer.
 
 ### Claude Code
 
