@@ -6,6 +6,8 @@ You run the server yourself, on each person's computer or as one server for a te
 
 **The source lives in a private repository.** This repository publishes the release files.
 
+**Quickstart.** One page to install it and start using it: [docs/straiker-mcp-quickstart.pdf](docs/straiker-mcp-quickstart.pdf).
+
 ## Download
 
 Get the files from the [latest release](https://github.com/straiker-ai/straiker-mcp-dist/releases/latest).
@@ -61,7 +63,7 @@ Add the server to `~/.cursor/mcp.json` (every project) or `.cursor/mcp.json` (on
 }
 ```
 
-The key file keeps your key out of `mcp.json`. To make changes from Cursor, run the server this way, on your own computer.
+The key file keeps your key out of `mcp.json`. The theme line draws the report page dark, to match Cursor's default theme; use `light` with a light Cursor theme. To make changes from Cursor, run the server this way, on your own computer.
 
 ### Claude Code
 
