@@ -19,6 +19,7 @@ Keys, tokens, cloud credentials, signing secrets, signed links, request template
 ## Keys
 
 - Keys go only to `https://*.straiker.ai`. Redirects are not followed.
+- **Update check.** A server on a person's own computer asks the public release page, `github.com/straiker-ai/straiker-mcp-dist/releases/latest`, once a day whether a newer release is out. It is one request with no key, no cookie and no body, and only a version number is read from the answer. When a newer release is out the assistant is told once, with the command that updates. It is never installed for you. `STRAIKER_MCP_UPDATE_CHECK=off` turns the check off, and a team server never asks.
 - Tokens are held in memory and looked up by a hash of the key. Nothing is written to disk except the audit log, if you give it a file, secrets Straiker returns, if you set `STRAIKER_MCP_SECRETS_DIR`, and the exports, reports and installers a person asks for, which hold no keys.
 - In `caller` mode a key belongs to one request and is never shared between callers. What a report read, kept for five minutes, and the parts of a report its page asks for, kept for 30, are bound to a hash of the key that read them as well as to its tenant, user and permissions: another key, even one Straiker signs in as the same user, reads Straiker itself.
 - The key is removed from every result and error.

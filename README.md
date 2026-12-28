@@ -14,11 +14,13 @@ Get the files from the [latest release](https://github.com/straiker-ai/straiker-
 
 | File | For |
 |---|---|
-| `straiker-<version>.mcpb` | Claude Desktop, as a desktop extension |
-| `straiker-ai-mcp-<version>.tgz` | Cursor, Claude Code and any other MCP client; a team server |
+| [`straiker.mcpb`](https://github.com/straiker-ai/straiker-mcp-dist/releases/latest/download/straiker.mcpb) | Claude Desktop, as a desktop extension |
+| [`straiker-mcp.tgz`](https://github.com/straiker-ai/straiker-mcp-dist/releases/latest/download/straiker-mcp.tgz) | Cursor, Claude Code and any other MCP client; a team server |
 | `straiker-claude-plugin-<version>.zip` | Claude Code, as a plugin |
-| `SHA256SUMS` | Checksums of the files above |
+| `SHA256SUMS` | Checksums of the versioned files |
 | `sbom-<version>.cdx.json` | Software bill of materials (CycloneDX) |
+
+These links always give the newest release. Each release also carries the same files with its version in the name.
 
 Check a download before you install it:
 
@@ -36,12 +38,12 @@ sha256sum -c --ignore-missing SHA256SUMS        # Linux
 
 ### Claude Desktop
 
-Download `straiker-0.7.4.mcpb` and double-click it. Paste your Straiker key, then pick the access level (`read` unless you change it) and the theme.
+Download [`straiker.mcpb`](https://github.com/straiker-ai/straiker-mcp-dist/releases/latest/download/straiker.mcpb) and double-click it. Paste your Straiker key, then pick the access level (`read` unless you change it) and the theme.
 
 ### Cursor
 
 ```bash
-npm install -g https://github.com/straiker-ai/straiker-mcp-dist/releases/download/v0.7.4/straiker-ai-mcp-0.7.4.tgz
+npm install -g https://github.com/straiker-ai/straiker-mcp-dist/releases/latest/download/straiker-mcp.tgz
 mkdir -p ~/.straiker-mcp && chmod 700 ~/.straiker-mcp
 printf '%s' "$STRAIKER_API_KEY" > ~/.straiker-mcp/key && chmod 600 ~/.straiker-mcp/key
 ```
@@ -55,22 +57,21 @@ Add the server to `~/.cursor/mcp.json` (every project) or `.cursor/mcp.json` (on
       "command": "straiker-mcp",
       "env": {
         "STRAIKER_API_KEY_FILE": "${userHome}/.straiker-mcp/key",
-        "STRAIKER_MCP_ACCESS": "act",
-        "STRAIKER_MCP_THEME": "dark"
+        "STRAIKER_MCP_ACCESS": "act"
       }
     }
   }
 }
 ```
 
-- **Theme.** `dark` matches Cursor's default theme. Use `light` with a light theme.
+- **Theme.** The report page follows Cursor's theme.
 - **Windows.** The commands and the `${userHome}` path are for macOS and Linux. On Windows, give the key file's full path as `STRAIKER_API_KEY_FILE`.
 - **Changes.** To make changes from Cursor, run the server this way, on your own computer.
 
 ### Claude Code
 
 ```bash
-npm install -g https://github.com/straiker-ai/straiker-mcp-dist/releases/download/v0.7.4/straiker-ai-mcp-0.7.4.tgz
+npm install -g https://github.com/straiker-ai/straiker-mcp-dist/releases/latest/download/straiker-mcp.tgz
 export STRAIKER_API_KEY=...   # from your secret manager
 claude mcp add straiker \
   --env STRAIKER_API_KEY="$STRAIKER_API_KEY" \
@@ -81,6 +82,10 @@ claude mcp add straiker \
 ### Any other MCP client
 
 Install the command with the same `npm install -g` line, then add it to the client's MCP configuration as the command `straiker-mcp`, with `STRAIKER_API_KEY_FILE` (or `STRAIKER_API_KEY`) and `STRAIKER_MCP_ACCESS` in its environment.
+
+## Updates
+
+Once a day the server asks this repository whether a newer release is out, and tells your assistant, which tells you how to update: run the install line again and restart your app. The request carries no key and nothing about you. `STRAIKER_MCP_UPDATE_CHECK=off` turns it off.
 
 ## Check it
 
