@@ -156,8 +156,24 @@ Ask in plain words. The assistant picks the tools, and shows you any change befo
 | Onboard a coding agent | "Connect Claude Code to Straiker." |
 | Install the endpoint scanner | "How do I install the endpoint scanner?" |
 | Check an integration | "Which integrations never sent traffic?" |
+| Build a report of your own | "Build a State of AI report as a PDF with the estate, the top insights and the red-teamed agents." |
 
 Onboarding needs `STRAIKER_MCP_ACCESS=admin` and a Straiker key with `integration:write`. For the endpoint scanner and the browser extension, the assistant gives the Console download page and the guide.
+
+## Skills
+
+Two skills ship in the package under `skills/`: the steps and rules for one job, written for the assistant. Each uses this server's tools.
+
+| Skill | Job |
+|---|---|
+| `straiker-red-team-to-guardrail` | Turn the attacks an agent failed into a Defend guardrail, retest, and show the difference |
+| `straiker-mcp-supply-chain` | Review MCP servers, skills and tools: scan, decide, allow and deny lists, guardrails |
+
+Claude Code reads skills from `~/.claude/skills/`. After the npm install:
+
+```sh
+cp -R "$(npm root -g)/@straiker-ai/mcp/skills/straiker-red-team-to-guardrail" ~/.claude/skills/
+```
 
 ## Access levels
 
